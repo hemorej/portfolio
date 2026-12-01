@@ -219,18 +219,18 @@
   <div class="wrap">
 
     <header>
-      <div class="name" onclick="showSection('home')">jerome arfouche</div>
+      <div class="name" id="site-name">jerome arfouche</div>
       <nav>
-        <span class="navlink" id="section-toggle" onclick="toggleSection()">projects</span>
+        <span class="navlink" id="section-toggle">projects</span>
         <a class="navlink" target="_blank" href="resume.pdf">résumé</a>
-        <span class="navlink toggle-theme" id="theme-toggle" onclick="toggleTheme()">dark</span>
+        <span class="navlink toggle-theme" id="theme-toggle">dark</span>
       </nav>
     </header>
 
     <main>
     <!-- ========================= HOME ========================= -->
     <section class="prose" id="home">
-      <p>Hello! I'm Jerome — a web developer from Montreal. I <a class="link"  onclick="toggleSection()" href="#">design</a> and build <a class="link" target="_blank" href="https://github.com/hemorej">websites</a>, currently with Laravel, Vue.js/Nuxt and Kirby <span class="smallcaps">CMS</span>.</p>
+      <p>Hello! I'm Jerome — a web developer from Montreal. I <a class="link" id="design-link" href="#">design</a> and build <a class="link" target="_blank" href="https://github.com/hemorej">websites</a>, currently with Laravel, Vue.js/Nuxt and Kirby <span class="smallcaps">CMS</span>.</p>
       <p>I work across the web, from <span class="smallcaps">REST API</span>s to full sites and apps. I love designing too — books especially — and I'm happiest figuring out how things work and building them.</p>
       <p>Away from the screen I'm an avid cyclist, musician, reader and <a class="link" href="https://the-invisible-cities.com">photographer</a>. <a class="link" href="mailto:hello@jerome-arfouche.com">Say hi</a> — don't be shy.</p>
     </section>
@@ -278,6 +278,11 @@
       // label shows the theme you'd switch TO
       document.getElementById('theme-toggle').textContent = (next === 'dark') ? 'light' : 'dark';
     }
+
+    document.getElementById('site-name').addEventListener('click', function () { showSection('home'); });
+    document.getElementById('section-toggle').addEventListener('click', toggleSection);
+    document.getElementById('design-link').addEventListener('click', toggleSection);
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
 
     // sync theme-toggle label with whatever theme loaded
     document.getElementById('theme-toggle').textContent =

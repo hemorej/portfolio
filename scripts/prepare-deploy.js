@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { minify } = require("html-minifier-terser");
@@ -23,11 +24,44 @@ function readVolumeName() {
 const VOLUME = path.join("/mnt", readVolumeName());
 
 /**
+ * Adds a Content-Security-Policy meta tag that allows exactly the inline
+ * scripts and styles in the minified page, by hash. JSON-LD is data rather than
+ * script, so it needs none. frame-ancestors can't be set from a meta tag;
+ * nginx's X-Frame-Options covers framing.
+ *
+ * @param {string} html minified page
+ * @returns {string}
+ */
+function addContentSecurityPolicy(html) {
+  const hashes = (pattern) =>
+    Array.from(html.matchAll(pattern), ([, code]) =>
+      `'sha256-${crypto.createHash("sha256").update(code).digest("base64")}'`).join(" ");
+
+  const policy = [
+    "default-src 'none'",
+    `script-src ${hashes(/<script>([\s\S]*?)<\/script>/g)}`,
+    `style-src ${hashes(/<style>([\s\S]*?)<\/style>/g)}`,
+    "img-src 'self'",
+    "font-src 'self'",
+    "manifest-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+
+  const charset = '<meta charset="utf-8">';
+  if (!html.includes(charset)) {
+    throw new Error("No charset meta tag to place the Content-Security-Policy after");
+  }
+  return html.replace(charset, `${charset}<meta http-equiv="Content-Security-Policy" content="${policy}">`);
+}
+
+/**
  * Builds the static output directory for deployment.
  *
  * Steps:
  *  1. Wipes and recreates `static/`.
- *  2. Minifies `index.html` (CSS and JS inline) and writes it to `static/`.
+ *  2. Minifies `index.html` (CSS and JS inline), adds its Content-Security-Policy
+ *     and writes it to `static/`.
  *  3. Creates symlinks into the production volume for `resume.pdf`, `ico/`, and `fonts/`
  *     so those assets are served without being stored in the repo or the build artifact.
  *
@@ -44,7 +78,7 @@ async function main() {
     minifyCSS: true,
     minifyJS: true,
   });
-  fs.writeFileSync(path.join(DIST, "index.html"), minified);
+  fs.writeFileSync(path.join(DIST, "index.html"), addContentSecurityPolicy(minified));
 
   // Symlink large assets from the persistent volume rather than copying them.
   fs.symlinkSync(path.join(VOLUME, "resume.pdf"), path.join(DIST, "resume.pdf"));
