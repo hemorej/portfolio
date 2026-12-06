@@ -23,7 +23,7 @@ No daemons, cron jobs or database.
 | `deploy.conf` | The server's `/etc/deploy/apps/portfolio.conf` for the CI deploy script | Installed by hand; `./snapshot.sh` flags drift |
 | `forge_deploy.sh` | The old Forge deploy script, kept until Forge is removed | — |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
-| `forge-conf/` | Forge-generated includes, read-only reference | Refreshed by `./snapshot.sh` — except `before/ssl_redirect.conf` (hand-edited to `include snippets/http-redirect.conf`) and `before/redirect.conf` (hand-edited to the certbot certificate paths), which are `check` files: Forge may regenerate them, re-apply if `./snapshot.sh` shows DRIFT |
+| `forge-conf/` | The two `before/` includes the vhost loads, inherited from Forge (the site was removed from Forge on 2026-12-06) and now maintained by hand | By hand; `./snapshot.sh` flags drift (`before/ssl_redirect.conf` includes `snippets/http-redirect.conf`; `before/redirect.conf` uses the certbot certificate) |
 | `env.example` | Names of the variables in the server-side `.env` | — |
 | `manifest`, `snapshot.sh` | What to compare with the server, and the script | `./snapshot.sh` |
 
@@ -63,8 +63,8 @@ error log (`/var/log/nginx/jerome-arfouche.ca-error.log`; access log off). Share
 `~/Code/util/infra/nginx/` (`snippets/bot-mitigation.conf`, the `portfolio_api` zone — commented out).
 The PHP block points at `php8.5-fpm.sock` (it said 8.3 here before — that socket no longer exists).
 
-`forge-conf/` holds `before/redirect.conf` (`www.` → apex, 301), `before/ssl_redirect.conf` (80 → 443) and
-`server/letsencrypt_challenge.conf` (ACME alias to `/home/forge/.letsencrypt`).
+`forge-conf/` holds `before/redirect.conf` (`www.` → apex, 301) and `before/ssl_redirect.conf` (80 → 443). The vhost
+has its own ACME location, so Forge's `server/letsencrypt_challenge.conf` is no longer kept.
 
 ## TLS (certbot)
 
