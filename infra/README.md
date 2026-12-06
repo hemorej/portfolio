@@ -11,7 +11,7 @@ everything specific to this site. Facts as of 2026-10-23.
 | Domain | `jerome-arfouche.ca` only — `jerome-arfouche.com` no longer points at this server |
 | Stack | Plain HTML/CSS/JS built locally into `static/` and committed; nginx serves it. PHP-FPM is only there to answer probes |
 | Site root | `/home/forge/portfolio/current` -> `releases/<id>/` (the contents of `static/`, 4 kept). The old directory `/home/forge/jerome-arfouche.ca/` is unused after the cutover and can be deleted |
-| TLS | Let's Encrypt via Forge, renewed Fri 17:12 (`/root/.letsencrypt-renew/3679037`) |
+| TLS | Let's Encrypt via certbot (webroot `/home/forge/.letsencrypt`), renewed by `certbot.timer`; certificate in `/etc/letsencrypt/live/jerome-arfouche.ca/` |
 | Runs as | `forge` |
 
 No daemons, cron jobs or database.
@@ -23,7 +23,7 @@ No daemons, cron jobs or database.
 | `deploy.conf` | The server's `/etc/deploy/apps/portfolio.conf` for the CI deploy script | Installed by hand; `./snapshot.sh` flags drift |
 | `forge_deploy.sh` | The old Forge deploy script, kept until Forge is removed | — |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
-| `forge-conf/` | Forge-generated includes, read-only reference | Refreshed by `./snapshot.sh` — except `before/ssl_redirect.conf`, hand-edited to `include snippets/http-redirect.conf` (bot rules before the 80 → 443 redirect), so it is a `check` file: Forge may regenerate it, re-apply if `./snapshot.sh` shows DRIFT |
+| `forge-conf/` | Forge-generated includes, read-only reference | Refreshed by `./snapshot.sh` — except `before/ssl_redirect.conf` (hand-edited to `include snippets/http-redirect.conf`) and `before/redirect.conf` (hand-edited to the certbot certificate paths), which are `check` files: Forge may regenerate them, re-apply if `./snapshot.sh` shows DRIFT |
 | `env.example` | Names of the variables in the server-side `.env` | — |
 | `manifest`, `snapshot.sh` | What to compare with the server, and the script | `./snapshot.sh` |
 
@@ -66,8 +66,27 @@ The PHP block points at `php8.5-fpm.sock` (it said 8.3 here before — that sock
 `forge-conf/` holds `before/redirect.conf` (`www.` → apex, 301), `before/ssl_redirect.conf` (80 → 443) and
 `server/letsencrypt_challenge.conf` (ACME alias to `/home/forge/.letsencrypt`).
 
+## TLS (certbot)
+
+The certificate covers `jerome-arfouche.ca` and `www.jerome-arfouche.ca` (the `www` server in
+`forge-conf/before/redirect.conf` uses it too). Certbot renews through the webroot `/home/forge/.letsencrypt`, served
+by the `^~ /.well-known/acme-challenge/` location (`root`, so tokens live under `.well-known/acme-challenge/`), and
+reloads nginx through a deploy hook. HSTS is on for this host, so a lapsed certificate locks visitors out: watch
+`certbot renew --dry-run` and an SSL-expiry monitor.
+
+Setup (as root, once; install the `nginx.conf` here only after the certificate exists):
+
+```bash
+certbot certonly --webroot -w /home/forge/.letsencrypt \
+  -d jerome-arfouche.ca -d www.jerome-arfouche.ca \
+  --deploy-hook 'systemctl reload nginx' -m <email> --agree-tos
+certbot renew --dry-run
+```
+
+Forge's renewal job for this site (`/etc/cron.d/letsencrypt-renew-2807593`, script `/root/.letsencrypt-renew/3679037`)
+is removed after cutover; it would otherwise rewrite the vhost's certificate paths.
+
 ## Leaving Forge — what needs a new owner
 
 - **vhost includes** — inline the `before/` redirects, drop the `# FORGE …` include lines.
-- **TLS** — Forge-managed `ssl_certificate` paths (`/etc/nginx/ssl/jerome-arfouche.ca/<cert-id>/`), rewritten on
-  every renewal; keep `/.well-known/acme-challenge/` served from `/home/forge/.letsencrypt/`.
+
