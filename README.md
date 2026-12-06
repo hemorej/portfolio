@@ -16,7 +16,7 @@ The build step is handled by `scripts/prepare-deploy.js` using `html-minifier-te
 
 ## Deployment
 
-Deployment is managed by [Laravel Forge](https://forge.laravel.com). The deploy script (`infra/forge_deploy.sh`) clones the repo and rsyncs the pre-built `static/` directory to the site root. The `static/` build must be committed before merging to `master` (every push to `master` deploys via GitHub Actions).
+Every push to `master` deploys via GitHub Actions: the workflow packs the pre-built `static/` directory and sends it over SSH to the droplet, which unpacks it into a new release and switches `current` (see `infra/README.md`). The `static/` build must be committed before merging to `master`.
 
 ## Supply-chain safety
 

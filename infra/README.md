@@ -10,7 +10,7 @@ everything specific to this site. Facts as of 2026-10-23.
 |---|---|
 | Domain | `jerome-arfouche.ca` only — `jerome-arfouche.com` no longer points at this server |
 | Stack | Plain HTML/CSS/JS built locally into `static/` and committed; nginx serves it. PHP-FPM is only there to answer probes |
-| Site root | `/home/forge/jerome-arfouche.ca/` — the contents of `static/` rsynced in; no `releases/`, no `current` |
+| Site root | `/home/forge/portfolio/current` -> `releases/<id>/` (the contents of `static/`, 4 kept). The old directory `/home/forge/jerome-arfouche.ca/` is unused after the cutover and can be deleted |
 | TLS | Let's Encrypt via Forge, renewed Fri 17:12 (`/root/.letsencrypt-renew/3679037`) |
 | Runs as | `forge` |
 
@@ -20,7 +20,8 @@ No daemons, cron jobs or database.
 
 | File | Purpose | Applied how |
 |---|---|---|
-| `forge_deploy.sh` | The deploy script — identical to the one in Forge's *Deploy Script* box | Keep the two in step by hand (it isn't on the server, so `snapshot.sh` can't check it) |
+| `deploy.conf` | The server's `/etc/deploy/apps/portfolio.conf` for the CI deploy script | Installed by hand; `./snapshot.sh` flags drift |
+| `forge_deploy.sh` | The old Forge deploy script, kept until Forge is removed | — |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
 | `forge-conf/` | Forge-generated includes, read-only reference | Refreshed by `./snapshot.sh` — except `before/ssl_redirect.conf`, hand-edited to `include snippets/http-redirect.conf` (bot rules before the 80 → 443 redirect), so it is a `check` file: Forge may regenerate it, re-apply if `./snapshot.sh` shows DRIFT |
 | `env.example` | Names of the variables in the server-side `.env` | — |
@@ -29,27 +30,30 @@ No daemons, cron jobs or database.
 ## Server layout
 
 ```
-/home/forge/jerome-arfouche.ca/
-  .env                     REPO_URL, VOLUME_NAME
-  index.html, robots.txt, sitemap-llm.xml, ai/ …   from static/ (rsync)
-  fonts      -> /mnt/data-volume/fonts
-  ico        -> /mnt/data-volume/ico
-  resume.pdf -> /mnt/data-volume/resume.pdf
+/home/forge/portfolio/
+  current -> releases/<id>
+  releases/<id>/
+    index.html, robots.txt, sitemap-llm.xml, ai/, .well-known/ai.txt   from static/
+    fonts      -> /mnt/data-volume/fonts
+    ico        -> /mnt/data-volume/ico
+    resume.pdf -> /mnt/data-volume/resume.pdf
 ```
 
-The three symlinks come from `scripts/prepare-deploy.js` (they're in the committed `static/`), the large
-assets live on the block volume so they aren't in git.
+The three symlinks come from `scripts/prepare-deploy.js` (they're in the committed `static/` and shipped as
+symlinks); the large assets live on the block volume so they aren't in git. There is no `.env` any more.
+`.well-known/ai.txt` was never on the server under Forge (`rsync static/*` skips dotfiles); the new deploy ships it.
 
 ## Deploy
 
-1. Push to `master` → `.github/workflows/deploy.yml` (environment `production`) calls the Forge
-   deploy-trigger URL (secret `FORGE_DEPLOY_URL`).
-2. Forge runs `forge_deploy.sh`: shallow-clones the branch into `/tmp/portfolio`, `rsync -a
-   --remove-source-files static/* $FORGE_SITE_PATH`, removes the clone. Nothing is built on the server, and no
-   reload is needed.
+1. Push to `master` -> `.github/workflows/deploy.yml` (environment `production`, no CI gate) packs the committed
+   `static/` and pipes it over SSH to `forge@<host>` running the forced command `deploy portfolio`
+   (`~/Code/util/infra/deploy/`, key `DEPLOY_SSH_KEY`, host key pinned in `DEPLOY_KNOWN_HOSTS`, host in the
+   variable `DEPLOY_HOST`).
+2. `deploy` unpacks into `/home/forge/portfolio/releases/<timestamp>/`, swaps `current`, runs the local health
+   check and rolls back if it fails. Nothing is built on the server and nothing needs a reload.
+3. Rollback: the same key with the command `rollback`, or redeploy an older commit.
 
-`infra/forge_deploy.sh` is the one Forge runs. `scripts/forge_deploy.sh` is an older copy that still carries
-commented-out `assets/images` / `assets/font` symlink blocks; it isn't used and can be deleted.
+Run `pnpm build` and commit `static/` before pushing: CI ships what is committed.
 
 ## nginx
 
@@ -64,8 +68,6 @@ The PHP block points at `php8.5-fpm.sock` (it said 8.3 here before — that sock
 
 ## Leaving Forge — what needs a new owner
 
-- **Deploy trigger** — replace the curl in `deploy.yml` with an SSH step (rsync `static/` into the site root).
-  No sudo, no reload involved.
 - **vhost includes** — inline the `before/` redirects, drop the `# FORGE …` include lines.
 - **TLS** — Forge-managed `ssl_certificate` paths (`/etc/nginx/ssl/jerome-arfouche.ca/<cert-id>/`), rewritten on
   every renewal; keep `/.well-known/acme-challenge/` served from `/home/forge/.letsencrypt/`.
