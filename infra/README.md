@@ -21,10 +21,7 @@ No daemons, cron jobs or database.
 | File | Purpose | Applied how |
 |---|---|---|
 | `deploy.conf` | The server's `/etc/deploy/apps/portfolio.conf` for the CI deploy script | Installed by hand; `./snapshot.sh` flags drift |
-| `forge_deploy.sh` | The old Forge deploy script, kept until Forge is removed | — |
 | `nginx.conf` | The vhost (`/etc/nginx/sites-available/jerome-arfouche.ca`) | By hand; `./snapshot.sh` flags drift |
-| `forge-conf/` | The two `before/` includes the vhost loads, inherited from Forge (the site was removed from Forge on 2026-12-06) and now maintained by hand | By hand; `./snapshot.sh` flags drift (`before/ssl_redirect.conf` includes `snippets/http-redirect.conf`; `before/redirect.conf` uses the certbot certificate) |
-| `env.example` | Names of the variables in the server-side `.env` | — |
 | `manifest`, `snapshot.sh` | What to compare with the server, and the script | `./snapshot.sh` |
 
 ## Server layout
@@ -57,19 +54,16 @@ Run `pnpm build` and commit `static/` before pushing: CI ships what is committed
 
 ## nginx
 
-`nginx.conf` is self-contained: it sets its own TLS protocols/ciphers, security headers, gzip, long-lived caching
+`nginx.conf` is self-contained: the `www` → apex redirect (301) and port 80 → https redirect live in it too, and it sets its own TLS protocols/ciphers, security headers, gzip, long-lived caching
 for fonts/images, the GEO/AI-crawler locations (`/.well-known/ai.txt`, `/ai/`, `/sitemap-llm.xml`) and its own
 error log (`/var/log/nginx/jerome-arfouche.ca-error.log`; access log off). Shared pieces come from
 `~/Code/util/infra/nginx/` (`snippets/bot-mitigation.conf`, the `portfolio_api` zone — commented out).
 The PHP block points at `php8.5-fpm.sock` (it said 8.3 here before — that socket no longer exists).
 
-`forge-conf/` holds `before/redirect.conf` (`www.` → apex, 301) and `before/ssl_redirect.conf` (80 → 443). The vhost
-has its own ACME location, so Forge's `server/letsencrypt_challenge.conf` is no longer kept.
-
 ## TLS (certbot)
 
 The certificate covers `jerome-arfouche.ca` and `www.jerome-arfouche.ca` (the `www` server in
-`forge-conf/before/redirect.conf` uses it too). Certbot renews through the webroot `/home/forge/.letsencrypt`, served
+`nginx.conf` uses it too). Certbot renews through the webroot `/home/forge/.letsencrypt`, served
 by the `^~ /.well-known/acme-challenge/` location (`root`, so tokens live under `.well-known/acme-challenge/`), and
 reloads nginx through a deploy hook. HSTS is on for this host, so a lapsed certificate locks visitors out: watch
 `certbot renew --dry-run` and an SSL-expiry monitor.
@@ -82,11 +76,3 @@ certbot certonly --webroot -w /home/forge/.letsencrypt \
   --deploy-hook 'systemctl reload nginx' -m <email> --agree-tos
 certbot renew --dry-run
 ```
-
-Forge's renewal job for this site (`/etc/cron.d/letsencrypt-renew-2807593`, script `/root/.letsencrypt-renew/3679037`)
-is removed after cutover; it would otherwise rewrite the vhost's certificate paths.
-
-## Leaving Forge — what needs a new owner
-
-- **vhost includes** — inline the `before/` redirects, drop the `# FORGE …` include lines.
-
