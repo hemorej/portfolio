@@ -1,6 +1,6 @@
 {
   "name": "Jerome Arfouche",
-  "url": "https://jerome-arfouche.com",
+  "url": "https://jerome-arfouche.ca",
   "type": "Person",
   "jobTitle": "Web Developer",
   "location": "Montreal, Canada",
@@ -11,7 +11,7 @@
     "REST API design and development",
     "Frontend design and UI implementation"
   ],
-  "contact": "hello@jerome-arfouche.com",
+  "contact": "https://jerome-arfouche.ca",
   "version": "1.0",
   "lastModified": "2026-09-12T00:00:00Z"
 }

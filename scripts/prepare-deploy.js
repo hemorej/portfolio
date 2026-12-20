@@ -87,6 +87,8 @@ async function main() {
 
   // Copy small static files (crawler directives, GEO/AI metadata) as-is.
   copyFile("robots.txt");
+  copyFile("humans.txt");
+  copyFile("sitemap.xml");
   copyFile("sitemap-llm.xml");
   copyDir("ai");
   copyDir(".well-known");
