@@ -6,17 +6,17 @@
   <title>jerome arfouche</title>
   <meta name="description" content="Jerome Arfouche — web developer from Montreal. I design and build websites with Laravel, Vue.js/Nuxt and Kirby CMS.">
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://jerome-arfouche.com">
+  <link rel="canonical" href="https://jerome-arfouche.ca">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jerome-arfouche.com">
+  <meta property="og:url" content="https://jerome-arfouche.ca">
   <meta property="og:title" content="Jerome Arfouche — Web Developer">
   <meta property="og:description" content="Jerome Arfouche — web developer from Montreal. I design and build websites with Laravel, Vue.js/Nuxt and Kirby CMS.">
-  <meta property="og:image" content="https://jerome-arfouche.com/ico/apple-touch-icon.png">
+  <meta property="og:image" content="https://jerome-arfouche.ca/ico/apple-touch-icon.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:site" content="@jerome_a_">
   <meta name="twitter:title" content="Jerome Arfouche — Web Developer">
   <meta name="twitter:description" content="Jerome Arfouche — web developer from Montreal. I design and build websites with Laravel, Vue.js/Nuxt and Kirby CMS.">
-  <meta name="twitter:image" content="https://jerome-arfouche.com/ico/apple-touch-icon.png">
+  <meta name="twitter:image" content="https://jerome-arfouche.ca/ico/apple-touch-icon.png">
   <link rel="shortcut icon" type="image/x-icon" href="ico/favicon.ico">
   <link rel="apple-touch-icon" href="ico/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
@@ -30,13 +30,12 @@
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Jerome Arfouche",
-    "url": "https://jerome-arfouche.com",
+    "url": "https://jerome-arfouche.ca",
     "jobTitle": "Web Developer",
     "description": "Web developer from Montreal working with Laravel, Vue.js/Nuxt and Kirby CMS.",
     "sameAs": [
       "https://github.com/hemorej"
-    ],
-    "email": "hello@jerome-arfouche.com"
+    ]
   }
 </script>
 
@@ -236,7 +235,7 @@
     <section class="prose" id="home">
       <p>Hello! I'm Jerome — a web developer from Montreal. I <a class="link" id="design-link" href="#">design</a> and build <a class="link" target="_blank" href="https://github.com/hemorej">websites</a>, currently with Laravel, Vue.js/Nuxt and Kirby <span class="smallcaps">CMS</span>.</p>
       <p>I work across the web, from <span class="smallcaps">REST API</span>s to full sites and apps. I love designing too — <a class="link" href="https://the-invisible-cities.com/prints/chrysanthemums">books</a> especially — and I'm happiest figuring out how things work and building them.</p>
-      <p>Away from the screen I'm an avid cyclist, musician, reader and <a class="link" href="https://the-invisible-cities.com">photographer</a>. <a class="link" href="mailto:hello@jerome-arfouche.com">Say hi</a> — don't be shy.</p>
+      <p>Away from the screen I'm an avid cyclist, musician, reader and <a class="link" href="https://the-invisible-cities.com">photographer</a>. <a class="link" href="#" data-mail>Say hi</a> — don't be shy.</p>
     </section>
 
     <!-- ======================= PROJECTS ======================= -->
@@ -256,12 +255,23 @@
 
     <footer>
       <a class="navlink" target="_blank" href="https://github.com/hemorej">github</a>
-      <a class="navlink" href="mailto:hello@jerome-arfouche.com">mail</a>
+      <a class="navlink" href="#" data-mail>mail</a>
     </footer>
 
   </div>
 
   <script>
+    // The address is put together only when someone reaches for the link, so it is
+    // never in the page source for harvesters to collect.
+    document.querySelectorAll('[data-mail]').forEach(function (link) {
+      function arm() {
+        link.href = 'mailto:' + 'ac.ehcuofra-emorej@olleh'.split('').reverse().join('');
+      }
+      ['pointerenter', 'pointerdown', 'touchstart', 'focus'].forEach(function (type) {
+        link.addEventListener(type, arm);
+      });
+    });
+
     var current = 'home';
 
     function showSection(name) {

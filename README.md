@@ -1,7 +1,7 @@
 # Portfolio
 ================
 
-This is the code for my personal [website](https://jerome-arfouche.com). Open-sourced as a reference and code backup.
+This is the code for my personal [website](https://jerome-arfouche.ca). Open-sourced as a reference and code backup.
 
 ## Development
 

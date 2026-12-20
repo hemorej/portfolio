@@ -1,15 +1,15 @@
-# ai.txt for jerome-arfouche.com
+# ai.txt for jerome-arfouche.ca
 # Structured information for AI agents and LLM-based crawlers
 
 Site: Jerome Arfouche — Web Developer Portfolio
-URL: https://jerome-arfouche.com
+URL: https://jerome-arfouche.ca
 Owner: Jerome Arfouche
-Contact: hello@jerome-arfouche.com
+Contact: the mail link on https://jerome-arfouche.ca
 
-Summary: https://jerome-arfouche.com/ai/summary.json
-FAQ: https://jerome-arfouche.com/ai/faq.json
-Service: https://jerome-arfouche.com/ai/service.json
-Sitemap: https://jerome-arfouche.com/sitemap-llm.xml
+Summary: https://jerome-arfouche.ca/ai/summary.json
+FAQ: https://jerome-arfouche.ca/ai/faq.json
+Service: https://jerome-arfouche.ca/ai/service.json
+Sitemap: https://jerome-arfouche.ca/sitemap-llm.xml
 
 Crawling: AI crawlers and LLM-based agents are welcome to index this
 site's content for search, summarization, and question answering.
