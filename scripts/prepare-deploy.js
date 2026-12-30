@@ -1,7 +1,6 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { minify } = require("html-minifier-terser");
 
 const SRC = path.join(__dirname, "..");
 const DIST = path.join(__dirname, "../static");
@@ -71,11 +70,14 @@ async function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST);
 
+  // html-minifier is ESM-only, so it can't be require()d.
+  const { minify } = await import("html-minifier");
   const html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
   const minified = await minify(html, {
     collapseWhitespace: true,
     removeComments: true,
-    minifyCSS: true,
+    // Targets keep the output readable by older Safari (e.g. no `width<=600px`).
+    minifyCSS: { targets: { safari: 15 << 16 } },
     minifyJS: true,
   });
   fs.writeFileSync(path.join(DIST, "index.html"), addContentSecurityPolicy(minified));

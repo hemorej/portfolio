@@ -12,7 +12,7 @@ pnpm install
 pnpm build        # minifies index.html → static/index.html
 ```
 
-The build step is handled by `scripts/prepare-deploy.js` using `html-minifier-terser`. It also creates symlinks from `static/` into the production volume (`/mnt/data-volume`) for large assets (`resume.pdf`, `ico/`, `fonts/`) that are stored outside the repo.
+The build step is handled by `scripts/prepare-deploy.js` using `html-minifier`. It also creates symlinks from `static/` into the production volume (`/mnt/data-volume`) for large assets (`resume.pdf`, `ico/`, `fonts/`) that are stored outside the repo.
 
 ## Deployment
 
