@@ -4,6 +4,6 @@
     "build": "node scripts/prepare-deploy.js"
   },
   "devDependencies": {
-    "html-minifier-terser": "^7.2.0"
+    "html-minifier": "^5.8.1"
   }
 }
