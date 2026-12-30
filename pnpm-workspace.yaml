@@ -10,3 +10,11 @@ minimumReleaseAgeExclude:
   # Security fixes. Published 2026-12-30T13:15:41Z; safe to remove after
   # 2027-01-02T13:15:41Z.
   - html-minifier@5.8.1
+
+# Security: svgo 4.1.0 (via html-minifier) still asks for css-select 6 and
+# css-what 7, which hold back the fixed domutils and css-what releases
+# (GHSA-42h4-gpjh-8xhf, GHSA-4x64-245j-54h4 and related). Drop these once
+# svgo depends on the fixed majors.
+overrides:
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
