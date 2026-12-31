@@ -13,8 +13,8 @@ importers:
   .:
     devDependencies:
       html-minifier:
-        specifier: ^5.8.5
-        version: 5.8.5
+        specifier: ^5.8.6
+        version: 5.8.6
 
 packages:
 
@@ -101,8 +101,8 @@ packages:
     resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
     engines: {node: '>=20.19.0'}
 
-  html-minifier@5.8.5:
-    resolution: {integrity: sha512-3wFvaUpBOzLS0oXC/6upDjeDW5BQD1fUJK8Ur1InWfAV8DECt9QzBlAjll2oqmXcKYToPaLbAH5/Q7X6nDFRKA==}
+  html-minifier@5.8.6:
+    resolution: {integrity: sha512-1IVX6BWBoxcF9jtIteKlkhZG9VumzWDjtOwqXqHIQYKg72wa9Ao7Gf4moD4MNPw9cWcApQp2vp2Pb21LM/UypA==}
     engines: {node: '>=22.13'}
     hasBin: true
     peerDependencies:
@@ -302,7 +302,7 @@ snapshots:
 
   entities@9.0.0: {}
 
-  html-minifier@5.8.5:
+  html-minifier@5.8.6:
     dependencies:
       acorn: 8.19.2
       commander: 15.1.0
