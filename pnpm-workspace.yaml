@@ -7,9 +7,9 @@ minimumReleaseAge: 4320
 # Exceptions for packages where we need to react fast (e.g. security
 # patches you've manually verified): add the package name here.
 minimumReleaseAgeExclude:
-  # Security fixes. Published 2026-12-30T19:36:03Z; safe to remove after
-  # 2027-01-02T19:36:03Z.
-  - html-minifier@5.8.3
+  # Security fixes. Published 2026-12-31T15:47:52Z; safe to remove after
+  # 2027-01-03T15:47:52Z.
+  - html-minifier@5.8.5
 
 # Security: svgo 4.1.0 (via html-minifier) still asks for css-select 6 and
 # css-what 7, which hold back the fixed domutils and css-what releases
