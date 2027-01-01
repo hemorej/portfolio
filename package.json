@@ -4,6 +4,6 @@
     "build": "node scripts/prepare-deploy.js"
   },
   "devDependencies": {
-    "html-minifier": "^5.8.7"
+    "html-minifier": "^5.8.8"
   }
 }
